@@ -622,3 +622,5 @@ function wire() {
 
 wire();
 useSample("busy", false);
+
+document.documentElement.removeAttribute("data-i18n-pending");

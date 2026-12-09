@@ -1,0 +1,16 @@
+{
+  "name": "termcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Termcheck — 작품 목록의 보호기간 만료·공유 전환 시점과 게재 전 권리 위험을 계산하는 정적 페이지 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

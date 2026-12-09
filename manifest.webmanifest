@@ -1,0 +1,22 @@
+{
+  "name": "Termcheck — 보호기간 판정",
+  "short_name": "Termcheck",
+  "description": "작품 목록의 저작자 사망연도·공표연도·유형으로 한국과 미국의 보호기간 만료 시점과 공유 전환 연도를 계산합니다.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f1ea",
+  "theme_color": "#22304d",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

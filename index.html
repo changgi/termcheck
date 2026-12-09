@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Termcheck — 이 작품, 언제 공유저작물이 되는가</title>
+<meta name="description" content="작품 목록의 저작자 사망연도·공표연도·유형으로 한국과 미국의 보호기간 만료 시점을 계산하고, 공개·게재 전에 확인할 권리 위험을 가려내는 정적 도구. 목록은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/termcheck/">
+<meta name="theme-color" content="#f3f1ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Termcheck">
+<meta property="og:title" content="이 작품, 언제 공유저작물이 되는가">
+<meta property="og:description" content="사망연도·공표연도·유형으로 보호기간 만료 시점과 공유 전환 연도를 계산하고, 게재 전에 확인할 권리 위험을 한 화면에서. 목록은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/termcheck/">
+<meta property="og:image" content="https://changgi.github.io/termcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Termcheck 화면 — 작품별 보호 만료 연도와 공유 전환 연표">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Termcheck — 이 작품, 언제 공유저작물이 되는가">
+<meta name="twitter:description" content="사후 70년·공표 후 70년·2013년 이전 50년 만료까지 계산해 공개 가능 시점을 가립니다.">
+<meta name="twitter:image" content="https://changgi.github.io/termcheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #8a5a1f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">목록 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Termcheck 홈">
+      <span class="brand__mark" aria-hidden="true">TC</span>
+      <span class="brand__name"><b>Termcheck</b><span>보호기간 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">목록</a>
+      <a href="#scorecard">판정</a>
+      <a href="#calendar">전환</a>
+      <a href="#works">작품</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">When it becomes everyone's</p>
+      <h1 id="hero-title">이 작품, 언제<br>공유저작물이 되는가</h1>
+      <p class="lede">작품 목록을 그대로 넣으면 저작자 사망연도와 공표연도로 보호기간이 끝나는 해를 계산합니다. 한국은 사후 70년(2013년 7월 이전에 50년이 끝난 작품은 50년), 미국은 발행 95년·사후 70년을 간이로 함께 보여 줍니다. 지금 공개할 수 있는 것, 권리자를 찾아야 하는 것, 몇 년 뒤에 열리는 것까지 한 화면에서 가립니다. 넣은 목록은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-busy" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 목록 넣기</a>
+        <a class="btn ghost" href="#method">계산 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>사후 70년</b><span>한국 원칙</span></li>
+        <li><b>50년</b><span>2013년 이전 만료</span></li>
+        <li><b>14</b><span>표본 작품</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="보호기간 판정 요약">
+      <div class="specimen__head">
+        <b>판정 · 한결출판 기획 목록 14점</b>
+        <span>14작품 · 7열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">D</span>
+          <span class="specimen__num">69.4</span>
+          <span class="specimen__unit">/ 100<br>공유 5 · 보호 8 · 미상 1</span>
+        </div>
+        <ul class="axis-mini" aria-label="네 축">
+          <li data-on="1"><i></i>기초 정보</li>
+          <li data-on="0"><i></i>산정 확정</li>
+          <li data-on="0"><i></i>공개 준비</li>
+          <li data-on="1"><i></i>근거 기록</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>작품</th><th>만료</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>겨울 편지</td><td>2011</td><td>공유</td></tr>
+            <tr><td>산길과 강</td><td>2055</td><td>보호</td></tr>
+            <tr><td>구술 기록 7편</td><td>—</td><td>미상</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>공유 <b>5점</b></span><span>보호 <b>8점</b></span><span>다음 전환 <b>2039</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 목록</p>
+      <h2 id="input-title">작품 목록을 머리글까지 그대로 넣으세요</h2>
+      <p class="sec__lede">작품명·저작자·유형·사망연도·공표연도·판본/출처 순으로 쓰면 그대로 읽습니다. 머리글 이름이 달라도 알아보고, 못 알아보면 왼쪽부터 차례로 맡깁니다. 연도에 “?”나 “경”을 붙이면 추정으로 남겨 두고, 비어 있으면 확정하지 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>작품 표</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>표 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-busy-2" type="button">표본 — 지금은 공개할 수 없는 목록</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 공개해도 되는 목록</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">작품 목록</label>
+      <textarea id="doc-text" cols="120" rows="10" spellcheck="false"></textarea>
+      <div class="toolbar toolbar--after">
+        <label class="field" for="year-input"><span>기준 연도</span></label>
+        <input class="text-input" id="year-input" type="number" inputmode="numeric" min="1900" max="2200" step="1" value="2026" style="width:7.5em">
+        <p class="hint" style="margin:0">오늘 날짜 대신 이 해를 기준으로 “이미 공유인가”를 판정합니다.</p>
+      </div>
+      <p class="hint" id="input-hint">머리글 예 — 작품명, 저작자, 유형(개인·단체명의·업무상·무명·사진·음반·방송), 사망연도, 공표연도, 판본·출처, 비고.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 목록으로 공개를 진행해도 되는가</h2>
+      <p class="sec__lede">점수는 네 축의 합입니다. 높은 점수는 “목록이 정리되었고 지금 공유로 둘 수 있다”는 뜻이며, 권리 침해가 없다는 보증이 아닙니다. 확정하지 못한 값은 점수에서 빼고, 무엇이 비었는지 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>판정 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>네 축</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="calendar" class="sec" aria-labelledby="calendar-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 전환</p>
+      <h2 id="calendar-title">몇 년 1월 1일에 문이 열리는가</h2>
+      <p class="sec__lede">보호기간은 만료 연도의 12월 31일에 끝나고, 다음 해 1월 1일부터 공유저작물이 됩니다. 보호 중인 작품을 그 해별로 묶어, 기다리면 열리는 것과 기다려도 열리지 않는 것을 나눠 보여 줍니다.</p>
+    </div>
+
+    <ul class="vc-kpis" id="cal-kpis">
+      <li><b id="k-total">—</b><span>작품</span></li>
+      <li><b id="k-pd">0</b><span>이미 공유</span></li>
+      <li><b id="k-prot">0</b><span>보호 중</span></li>
+      <li><b id="k-unk">0</b><span>미상</span></li>
+      <li><b id="k-next">—</b><span>다음 전환</span></li>
+    </ul>
+
+    <div class="panel">
+      <div class="panel__head"><h3>만료 연도 분포</h3><span class="panel__note" id="chart-note">—</span></div>
+      <div class="tb-bars" id="chart"></div>
+      <ul class="legend legend--inline">
+        <li data-k="met"><i></i>이미 공유</li>
+        <li data-k="short"><i></i>앞으로</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>공유 전환 연표</h3><span class="panel__note" id="release-note">—</span></div>
+      <ol class="release-list" id="transitions"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="works" class="sec sec--alt" aria-labelledby="works-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 작품</p>
+      <h2 id="works-title">작품마다 만료 연도와 판정</h2>
+      <p class="sec__lede">한국 판정이 기준입니다. 미국은 출판·유통을 할 때 함께 보는 참고값이며, 재등록·저작권 표시·외국인 요건에 따라 달라질 수 있습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>작품별 계산</h3><span class="panel__note" id="works-note">—</span></div>
+      <div class="table-scroll">
+        <table class="grid grid--works" id="works-table">
+          <thead><tr><th>작품</th><th>저작자</th><th>유형</th><th>한국 만료</th><th>공유 전환</th><th>미국 만료</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="toolbar">
+        <button class="btn small ghost" id="export-csv" type="button">작품 CSV</button>
+        <span class="hint" id="works-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 할 일</p>
+      <h2 id="fixes-title">공개 전에 채울 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 축부터 정합니다. 권리는 “모르면 빼는” 것이 아니라 “모르는 것을 적어 두는” 일부터 시작합니다.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec sec--alt" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(작품 수, 기준 연도, 적용한 기간 규칙)을 함께 적습니다. 이 보고서는 법률 검토를 대신하지 않고, 검토에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv-2" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">07 — 규칙</p>
+      <h2 id="method-title">무엇을 계산하고, 무엇은 계산하지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>사후 70년, 다음 해 1월 1일부터</h3>
+        <p>개인저작물은 저작자가 죽은 해의 다음 해부터 70년을 세어, 만료 연도 12월 31일에 보호가 끝납니다. 사망연도가 없으면 공표연도로 대신하지 않고 “미상”으로 남깁니다. 그럴 때는 등록부·판권지·신문 부고에서 사망연도를 먼저 확인하세요.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>2013년 이전에 끝난 50년은 그대로</h3>
+        <p>2013년 7월 1일 70년으로 늘기 전에 50년이 이미 끝난 작품은 다시 보호되지 않습니다. 그래서 1963년 이전에 사망한 저자의 작품은 대개 이미 공유이고, 1964년 이후 사망자는 70년이 적용됩니다. 단체명의·업무상 저작물과 무명 저작물은 공표 후 70년, 방송은 50년입니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>미국은 간이 계산이다</h3>
+        <p>미국은 1930년 이전 발행물이 공유이고, 1931~1977년 발행물은 95년(재등록 여부에 따라 다름), 1978년 이후는 사후 70년·발행 95년으로 계산합니다. 재등록·저작권 표시·외국인 요건을 따지지 않은 참고값이므로, 미국에서 유통하려면 별도 확인이 필요합니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b4a6b" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg>
+      <p>이 계산은 목록에 적힌 연도만 봅니다. 저작자 여부가 다투어지는 경우, 공동저작·2차적저작물·편집저작물의 별도 권리, 출판권·배타적발행권, 초상권·소장처 이용조건, 외국 법 적용은 세지 못합니다. 사진은 촬영자와 소장처의 권리가 따로 붙을 수 있고, 음반·방송·실연은 저작권과 별도의 저작인접권이 있습니다. 계산 결과가 공유라도 인용·출처 표기와 소장처 이용 조건은 지켜야 합니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Termcheck</strong>
+        <p>작품 목록에서 저작자 사망연도·공표연도·유형으로 한국과 미국의 보호기간 만료 시점을 계산하고, 공개·게재 전에 확인할 권리 위험을 가려내는 정적 페이지입니다. 목록을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/termcheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/termcheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/termcheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">계산 규칙</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f7ecdc;color:#6f3f10">이 도구는 브라우저에서 보호기간을 계산합니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>

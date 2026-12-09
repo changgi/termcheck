@@ -8,6 +8,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const EN = document.documentElement.lang === "en";
 const NF = new Intl.NumberFormat(EN ? "en-US" : "ko-KR");
+const plural = (n, word) => `${NF.format(n)} ${word}${n === 1 ? "" : "s"}`;
 
 let parsed = null;
 let state = null;
@@ -147,55 +148,55 @@ const T = {
     axes: { base: "Essentials", certainty: "Certainty", ready: "Ready to publish", evidence: "Evidence" },
     code: {
       rights_unknown: {
-        title: (d) => `${NF.format(d.n)} works with no known author`,
+        title: (d) => `No known author — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — counted as anonymous works. Until the rights holder is found this cannot be called public domain; with no holder, an orphan-works route applies.`,
       },
       still_protected: {
-        title: (d) => `${NF.format(d.n)} works still protected`,
+        title: (d) => `Still protected — ${plural(d.n, "work")}`,
         text: (d) => `The earliest term ends in ${d.earliest}, the latest in ${d.latest}. ${(d.names || []).join(", ")} — these need permission or a licence first.`,
       },
       year_missing: {
-        title: (d) => `${NF.format(d.n)} works with no year`,
+        title: (d) => `No year — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — neither a death year nor a publication year, so no term was computed. Fill one from a colophon, register or obituary.`,
       },
       author_missing: {
-        title: (d) => `${NF.format(d.n)} works with an empty author cell`,
+        title: (d) => `Empty author cell — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — with no author you cannot tell anonymous from unrecorded. Check the edition.`,
       },
       edition_new: {
-        title: (d) => `${NF.format(d.n)} revised or enlarged editions`,
+        title: (d) => `Revised or enlarged edition — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — a new edition can carry its own protection for the editorial additions. List the original and the revision separately.`,
       },
       foreign_work: {
-        title: (d) => `${NF.format(d.n)} works published or cleared abroad`,
+        title: (d) => `Published or cleared abroad — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — foreign works follow their own law and treaties. Check the original colophon and country of publication.`,
       },
       adjacent_right: {
-        title: (d) => `${NF.format(d.n)} items with neighbouring rights`,
+        title: (d) => `Neighbouring rights — ${plural(d.n, "item")}`,
         text: (d) => `${(d.names || []).join(", ")} — recordings, broadcasts and performances carry separate rights for producers, broadcasters and performers. Using the sound needs both.`,
       },
       source_missing: {
-        title: (d) => `${NF.format(d.n)} works with no source or edition`,
+        title: (d) => `No source or edition — ${plural(d.n, "work")}`,
         text: () => "Which edition the year comes from is not recorded. Note whether it was a colophon, a holding register or a registry.",
       },
       type_unknown: {
-        title: (d) => `${NF.format(d.n)} works with an unknown type`,
+        title: (d) => `Unknown type — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — personal, collective, anonymous or recording changes the term. State the type.`,
       },
       estimated_year: {
-        title: (d) => `${NF.format(d.n)} works with an estimated year`,
+        title: (d) => `Estimated year — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — a year written with “circa” or “?” was used as given, not as fact. Replace it when a firm year turns up.`,
       },
       posthumous: {
-        title: (d) => `${NF.format(d.n)} works published after the author died`,
+        title: (d) => `Published after the author died — ${plural(d.n, "work")}`,
         text: (d) => `${(d.names || []).join(", ")} — a posthumous work brings publication date and heirs' or publisher's rights with it. Read the first-edition colophon.`,
       },
       photo_rights: {
-        title: (d) => `${NF.format(d.n)} photographs — photographer and holder rights`,
+        title: (d) => `Photographer and holder rights — ${plural(d.n, "photograph")}`,
         text: (d) => `${(d.names || []).join(", ")} — a photograph layers the photographer's copyright, the holder's terms and the sitter's portrait right. The other two remain after copyright ends.`,
       },
       expiring_soon: {
-        title: (d) => `${NF.format(d.n)} works turning public within three years`,
+        title: (d) => `Turning public within three years — ${plural(d.n, "work")}`,
         text: (d) => `${(d.years || []).join(", ")} — waiting opens them. If you cannot wait, licence them until then.`,
       },
     },
